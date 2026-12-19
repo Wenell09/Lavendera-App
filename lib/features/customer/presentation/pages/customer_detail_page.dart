@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
@@ -8,6 +7,7 @@ import 'package:lavendera/features/customer/presentation/bloc/detail/customer_de
 import 'package:lavendera/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/dialog_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomerDetailPage extends StatelessWidget {
   final String customerId;
@@ -42,7 +42,9 @@ class CustomerDetailPage extends StatelessWidget {
                   margin: const EdgeInsets.only(right: 8),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
+                        ? colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.3,
+                          )
                         : Colors.grey.shade50,
                     shape: BoxShape.circle,
                   ),
@@ -204,7 +206,9 @@ class CustomerDetailPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: isDark
-                                ? colorScheme.outlineVariant.withValues(alpha: 0.2)
+                                ? colorScheme.outlineVariant.withValues(
+                                    alpha: 0.2,
+                                  )
                                 : Colors.grey.shade100,
                           ),
                         ),
@@ -219,7 +223,9 @@ class CustomerDetailPage extends StatelessWidget {
                               height: 32,
                               thickness: 0.5,
                               color: isDark
-                                  ? colorScheme.outlineVariant.withValues(alpha: 0.2)
+                                  ? colorScheme.outlineVariant.withValues(
+                                      alpha: 0.2,
+                                    )
                                   : null,
                             ),
                             InfoTileWidget(
@@ -240,7 +246,9 @@ class CustomerDetailPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: isDark
-                                ? colorScheme.outlineVariant.withValues(alpha: 0.2)
+                                ? colorScheme.outlineVariant.withValues(
+                                    alpha: 0.2,
+                                  )
                                 : Colors.grey.shade100,
                           ),
                         ),

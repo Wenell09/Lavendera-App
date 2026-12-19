@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum AppColors {
   blue("Blue", Color(0xFF4A99AD));

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lavendera/config/theme/theme_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
@@ -6,6 +5,7 @@ import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:lavendera/features/auth/presentation/pages/login_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileDetailPage extends StatelessWidget {
   const ProfileDetailPage({super.key});

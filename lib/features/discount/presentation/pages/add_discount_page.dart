@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/discount/presentation/bloc/action/discount_action_bloc.dart';
 import 'package:lavendera/features/discount/presentation/bloc/discount_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AddDiscountPage extends StatefulWidget {
   const AddDiscountPage({super.key});
@@ -107,11 +107,7 @@ class _AddDiscountPageState extends State<AddDiscountPage> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _buildTypeOption(
-                        context,
-                        'fixed',
-                        'Nominal (Rp)',
-                      ),
+                      child: _buildTypeOption(context, 'fixed', 'Nominal (Rp)'),
                     ),
                   ],
                 ),
@@ -186,15 +182,15 @@ class _AddDiscountPageState extends State<AddDiscountPage> {
           color: isSelected
               ? colorScheme.primary.withValues(alpha: 0.15)
               : (isDark
-                  ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                  : Colors.grey.shade50),
+                    ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
+                    : Colors.grey.shade50),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
                 ? colorScheme.primary
                 : (isDark
-                    ? colorScheme.outlineVariant.withValues(alpha: 0.3)
-                    : Colors.grey.shade200),
+                      ? colorScheme.outlineVariant.withValues(alpha: 0.3)
+                      : Colors.grey.shade200),
           ),
         ),
         child: Center(
@@ -241,9 +237,7 @@ class _AddDiscountPageState extends State<AddDiscountPage> {
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           validator: validator,
-          style: AppTextStyles.bodyLarge.copyWith(
-            color: colorScheme.onSurface,
-          ),
+          style: AppTextStyles.bodyLarge.copyWith(color: colorScheme.onSurface),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTextStyles.bodyMedium.copyWith(
@@ -269,10 +263,7 @@ class _AddDiscountPageState extends State<AddDiscountPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.primary,
-                width: 1.5,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
           ),
         ),

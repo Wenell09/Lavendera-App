@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 
 class CashPaymentDialog extends StatefulWidget {

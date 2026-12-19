@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
@@ -7,6 +6,7 @@ import 'package:lavendera/features/discount/domain/entities/discount.dart';
 import 'package:lavendera/features/discount/presentation/bloc/action/discount_action_bloc.dart';
 import 'package:lavendera/features/discount/presentation/bloc/discount_bloc.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DiscountDetailPage extends StatefulWidget {
   final Discount discount;
@@ -116,10 +116,7 @@ class _DiscountDetailPageState extends State<DiscountDetailPage> {
               if (state is ProfileDetailLoaded) {
                 if (state.profile.role == "ADMIN") {
                   return IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
-                      color: colorScheme.error,
-                    ),
+                    icon: Icon(Icons.delete_outline, color: colorScheme.error),
                     onPressed: _showDeleteDialog,
                   );
                 }
@@ -188,11 +185,7 @@ class _DiscountDetailPageState extends State<DiscountDetailPage> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _buildTypeOption(
-                        context,
-                        'fixed',
-                        'Nominal (Rp)',
-                      ),
+                      child: _buildTypeOption(context, 'fixed', 'Nominal (Rp)'),
                     ),
                   ],
                 ),
@@ -277,15 +270,15 @@ class _DiscountDetailPageState extends State<DiscountDetailPage> {
           color: isSelected
               ? colorScheme.primary.withValues(alpha: 0.15)
               : (isDark
-                  ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                  : Colors.grey.shade50),
+                    ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
+                    : Colors.grey.shade50),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
                 ? colorScheme.primary
                 : (isDark
-                    ? colorScheme.outlineVariant.withValues(alpha: 0.3)
-                    : Colors.grey.shade200),
+                      ? colorScheme.outlineVariant.withValues(alpha: 0.3)
+                      : Colors.grey.shade200),
           ),
         ),
         child: Center(
@@ -332,9 +325,7 @@ class _DiscountDetailPageState extends State<DiscountDetailPage> {
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           validator: validator,
-          style: AppTextStyles.bodyLarge.copyWith(
-            color: colorScheme.onSurface,
-          ),
+          style: AppTextStyles.bodyLarge.copyWith(color: colorScheme.onSurface),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTextStyles.bodyMedium.copyWith(
@@ -360,10 +351,7 @@ class _DiscountDetailPageState extends State<DiscountDetailPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.primary,
-                width: 1.5,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
           ),
         ),

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmptyWidget extends StatelessWidget {
   final IconData icon;

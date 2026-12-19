@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/customer/domain/entities/customer.dart';
@@ -9,6 +8,7 @@ import 'package:lavendera/features/customer/presentation/pages/add_customer_page
 import 'package:lavendera/features/customer/presentation/pages/customer_detail_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/card_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/empty_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomerPage extends StatefulWidget {
   const CustomerPage({super.key});

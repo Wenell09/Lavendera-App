@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/customer/presentation/pages/customer_page.dart';
 import 'package:lavendera/features/discount/presentation/pages/discount_page.dart';

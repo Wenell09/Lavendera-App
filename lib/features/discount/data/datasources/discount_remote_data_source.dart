@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/features/discount/data/models/discount_model.dart';
 
 class DiscountRemoteDataSource {
-  final Dio dio;
-  DiscountRemoteDataSource({required this.dio});
+  final ApiClient apiClient;
+  DiscountRemoteDataSource({required this.apiClient});
 
   Future<DiscountModel> createDiscount(Map<String, dynamic> body) async {
     try {
-      final response = await dio.post('$baseUrl/discounts', data: body);
+      final response = await apiClient.post('/discounts', data: body);
       debugPrint('Create Discount Result: ${response.data}');
       return DiscountModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -27,8 +27,8 @@ class DiscountRemoteDataSource {
     int limit = 10,
   }) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/discounts',
+      final response = await apiClient.get(
+        '/discounts',
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
           'page': page,
@@ -56,7 +56,7 @@ class DiscountRemoteDataSource {
 
   Future<DiscountModel> getDiscountById(String id) async {
     try {
-      final response = await dio.get('$baseUrl/discounts/$id');
+      final response = await apiClient.get('/discounts/$id');
       debugPrint('Get Discount By Id Result: ${response.data}');
       return DiscountModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -71,7 +71,7 @@ class DiscountRemoteDataSource {
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await dio.patch('$baseUrl/discounts/$id', data: body);
+      final response = await apiClient.patch('/discounts/$id', data: body);
       debugPrint('Update Discount Result: ${response.data}');
       return DiscountModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -83,7 +83,7 @@ class DiscountRemoteDataSource {
 
   Future<void> deleteDiscount(String id) async {
     try {
-      final response = await dio.delete('$baseUrl/discounts/$id');
+      final response = await apiClient.delete('/discounts/$id');
       debugPrint('Delete Discount Result: ${response.data}');
     } on DioException catch (e) {
       debugPrint('Status code: ${e.response?.statusCode}');

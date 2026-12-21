@@ -1,22 +1,22 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/features/outlet_payment_method/data/models/outlet_payment_method_model.dart';
 
 class OutletPaymentMethodRemoteDataSource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  OutletPaymentMethodRemoteDataSource({required this.dio});
+  OutletPaymentMethodRemoteDataSource({required this.apiClient});
 
   Future<OutletPaymentMethodModel> createOutletPaymentMethod(
     String outletId,
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await dio.post(
-        '$baseUrl/outlets/$outletId/payment-methods',
+      final response = await apiClient.post(
+        '/outlets/$outletId/payment-methods',
         data: body,
       );
       debugPrint('Create Outlet Payment Method Result: ${response.data}');
@@ -35,8 +35,8 @@ class OutletPaymentMethodRemoteDataSource {
     int limit = 10,
   }) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/outlets/$outletId/payment-methods',
+      final response = await apiClient.get(
+        '/outlets/$outletId/payment-methods',
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
           'page': page,
@@ -68,8 +68,8 @@ class OutletPaymentMethodRemoteDataSource {
     String paymentMethodId,
   ) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/outlets/$outletId/payment-methods/$paymentMethodId',
+      final response = await apiClient.get(
+        '/outlets/$outletId/payment-methods/$paymentMethodId',
       );
       debugPrint('Get Outlet Payment Method By Id Result: ${response.data}');
       return OutletPaymentMethodModel.fromJson(response.data['data']);
@@ -86,8 +86,8 @@ class OutletPaymentMethodRemoteDataSource {
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await dio.patch(
-        '$baseUrl/outlets/$outletId/payment-methods/$paymentMethodId',
+      final response = await apiClient.patch(
+        '/outlets/$outletId/payment-methods/$paymentMethodId',
         data: body,
       );
       debugPrint('Update Outlet Payment Method Result: ${response.data}');
@@ -104,8 +104,8 @@ class OutletPaymentMethodRemoteDataSource {
     String paymentMethodId,
   ) async {
     try {
-      final response = await dio.delete(
-        '$baseUrl/outlets/$outletId/payment-methods/$paymentMethodId',
+      final response = await apiClient.delete(
+        '/outlets/$outletId/payment-methods/$paymentMethodId',
       );
       debugPrint('Delete Outlet Payment Method Result: ${response.data}');
     } on DioException catch (e) {
@@ -125,8 +125,8 @@ class OutletPaymentMethodRemoteDataSource {
         'file': await MultipartFile.fromFile(filePath),
       });
 
-      final response = await dio.post(
-        '$baseUrl/outlets/$outletId/payment-methods/$paymentMethodId/qr-image',
+      final response = await apiClient.post(
+        '/outlets/$outletId/payment-methods/$paymentMethodId/qr-image',
         data: formData,
       );
       debugPrint('Upload QRIS Image Result: ${response.data}');
@@ -143,8 +143,8 @@ class OutletPaymentMethodRemoteDataSource {
     String paymentMethodId,
   ) async {
     try {
-      final response = await dio.delete(
-        '$baseUrl/outlets/$outletId/payment-methods/$paymentMethodId/qr-image',
+      final response = await apiClient.delete(
+        '/outlets/$outletId/payment-methods/$paymentMethodId/qr-image',
       );
       debugPrint('Delete QRIS Image Result: ${response.data}');
     } on DioException catch (e) {

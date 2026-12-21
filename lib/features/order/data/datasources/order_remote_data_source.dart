@@ -1,18 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import '../models/order_model.dart';
 
 class OrderRemoteDataSource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  OrderRemoteDataSource({required this.dio});
+  OrderRemoteDataSource({required this.apiClient});
 
   Future<OrderModel> createOrder(Map<String, dynamic> body) async {
     try {
-      final response = await dio.post('$baseUrl/orders', data: body);
+      final response = await apiClient.post('/orders', data: body);
       debugPrint('Create Order Result: ${response.data}');
       return OrderModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -56,8 +56,8 @@ class OrderRemoteDataSource {
         queryParams['end_date'] = endDate.trim();
       }
 
-      final response = await dio.get(
-        '$baseUrl/orders',
+      final response = await apiClient.get(
+        '/orders',
         queryParameters: queryParams,
       );
       debugPrint('Get Orders Result: ${response.data}');
@@ -83,7 +83,7 @@ class OrderRemoteDataSource {
 
   Future<OrderModel> getOrderById(String id) async {
     try {
-      final response = await dio.get('$baseUrl/orders/$id');
+      final response = await apiClient.get('/orders/$id');
       debugPrint('Get Order By Id Result: ${response.data}');
       return OrderModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -95,8 +95,8 @@ class OrderRemoteDataSource {
 
   Future<OrderModel> updateOrderStatus(String id, String status) async {
     try {
-      final response = await dio.patch(
-        '$baseUrl/orders/$id/status',
+      final response = await apiClient.patch(
+        '/orders/$id/status',
         data: {'status': status},
       );
       debugPrint('Update Order Status Result: ${response.data}');
@@ -110,7 +110,7 @@ class OrderRemoteDataSource {
 
   Future<OrderModel> cancelOrder(String id) async {
     try {
-      final response = await dio.patch('$baseUrl/orders/$id/cancel');
+      final response = await apiClient.patch('/orders/$id/cancel');
       debugPrint('Cancel Order Result: ${response.data}');
       return OrderModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -122,8 +122,8 @@ class OrderRemoteDataSource {
 
   Future<OrderModel> confirmPayment(String orderId, String paymentId) async {
     try {
-      final response = await dio.patch(
-        '$baseUrl/orders/$orderId/payments/$paymentId/confirm',
+      final response = await apiClient.patch(
+        '/orders/$orderId/payments/$paymentId/confirm',
       );
       debugPrint('Confirm Payment Result: ${response.data}');
       return OrderModel.fromJson(response.data['data']);
@@ -136,8 +136,8 @@ class OrderRemoteDataSource {
 
   Future<OrderModel> inputCashPayment(String orderId, num paidAmount) async {
     try {
-      final response = await dio.patch(
-        '$baseUrl/orders/$orderId/cash-payment',
+      final response = await apiClient.patch(
+        '/orders/$orderId/cash-payment',
         data: {'paid_amount': paidAmount},
       );
       debugPrint('Input Cash Payment Result: ${response.data}');

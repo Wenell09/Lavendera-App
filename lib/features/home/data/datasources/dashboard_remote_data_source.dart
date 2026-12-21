@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
+import 'package:lavendera/core/network/api_client.dart';
 
 import '../models/dashboard_model.dart';
 
 class DashboardRemoteDataSource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  DashboardRemoteDataSource({required this.dio});
+  DashboardRemoteDataSource({required this.apiClient});
 
   Future<DashboardModel> getDashboard({
     String? startDate,
@@ -27,8 +27,8 @@ class DashboardRemoteDataSource {
         queryParams['outlet_id'] = outletId.trim();
       }
 
-      final response = await dio.get(
-        '$baseUrl/dashboard',
+      final response = await apiClient.get(
+        '/dashboard',
         queryParameters: queryParams,
       );
 

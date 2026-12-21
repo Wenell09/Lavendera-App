@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
+import 'package:lavendera/core/network/api_client.dart';
 
 import '../models/financial_report_model.dart';
 
 class ReportRemoteDataSource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  ReportRemoteDataSource({required this.dio});
+  ReportRemoteDataSource({required this.apiClient});
 
   Future<FinancialReportModel> getFinancialReport({
     String? startDate,
@@ -30,8 +30,8 @@ class ReportRemoteDataSource {
         queryParams['outlet_id'] = outletId.trim();
       }
 
-      final response = await dio.get(
-        '$baseUrl/reports/financial',
+      final response = await apiClient.get(
+        '/reports/financial',
         queryParameters: queryParams,
       );
 

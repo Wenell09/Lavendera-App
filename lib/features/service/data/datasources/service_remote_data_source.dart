@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/features/service/data/models/service_model.dart';
 
 class ServiceRemoteDataSource {
-  final Dio dio;
-  ServiceRemoteDataSource({required this.dio});
+  final ApiClient apiClient;
+  ServiceRemoteDataSource({required this.apiClient});
 
   Future<PaginatedResult<ServiceModel>> getServices({
     String? search,
@@ -16,8 +16,8 @@ class ServiceRemoteDataSource {
     int limit = 10,
   }) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/services',
+      final response = await apiClient.get(
+        '/services',
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
           if (categoryId != null && categoryId.isNotEmpty)
@@ -47,7 +47,7 @@ class ServiceRemoteDataSource {
 
   Future<ServiceModel> getServiceById(String id) async {
     try {
-      final response = await dio.get('$baseUrl/services/$id');
+      final response = await apiClient.get('/services/$id');
       debugPrint('Get Service By Id Result: ${response.data}');
       return ServiceModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -59,7 +59,7 @@ class ServiceRemoteDataSource {
 
   Future<ServiceModel> createService(Map<String, dynamic> body) async {
     try {
-      final response = await dio.post('$baseUrl/services', data: body);
+      final response = await apiClient.post('/services', data: body);
       debugPrint('Create Service Result: ${response.data}');
       return ServiceModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -74,7 +74,7 @@ class ServiceRemoteDataSource {
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await dio.patch('$baseUrl/services/$id', data: body);
+      final response = await apiClient.patch('/services/$id', data: body);
       debugPrint('Update Service Result: ${response.data}');
       return ServiceModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -86,7 +86,7 @@ class ServiceRemoteDataSource {
 
   Future<void> deleteService(String id) async {
     try {
-      final response = await dio.delete('$baseUrl/services/$id');
+      final response = await apiClient.delete('/services/$id');
       debugPrint('Delete Service Result: ${response.data}');
     } on DioException catch (e) {
       debugPrint('Status code: ${e.response?.statusCode}');

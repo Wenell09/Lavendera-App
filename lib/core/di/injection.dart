@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lavendera/config/base_url/base_url.dart';
+import 'package:lavendera/config/theme/theme_bloc.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/core/network/auth_interceptor.dart';
 import 'package:lavendera/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:lavendera/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -34,10 +37,6 @@ import 'package:lavendera/features/home/data/repositories/dashboard_repository_i
 import 'package:lavendera/features/home/domain/usecases/get_dashboard_usecase.dart';
 import 'package:lavendera/features/home/presentation/bloc/dashboard_bloc.dart';
 import 'package:lavendera/features/order/data/datasources/order_remote_data_source.dart';
-import 'package:lavendera/features/report/data/datasources/report_remote_data_source.dart';
-import 'package:lavendera/features/report/data/repositories/report_repository_impl.dart';
-import 'package:lavendera/features/report/domain/usecases/get_financial_report_usecase.dart';
-import 'package:lavendera/features/report/presentation/bloc/report_bloc.dart';
 import 'package:lavendera/features/order/data/repositories/order_repository_impl.dart';
 import 'package:lavendera/features/order/domain/repositories/order_repository.dart';
 import 'package:lavendera/features/order/domain/usecases/cancel_order_usecase.dart';
@@ -77,11 +76,14 @@ import 'package:lavendera/features/outlet_user/domain/usecases/unassign_user_fro
 import 'package:lavendera/features/outlet_user/presentation/bloc/action/outlet_user_action_bloc.dart';
 import 'package:lavendera/features/outlet_user/presentation/bloc/outlet_user/outlet_user_bloc.dart';
 import 'package:lavendera/features/outlet_user/presentation/bloc/user_outlet/user_outlet_bloc.dart';
-import 'package:lavendera/config/theme/theme_bloc.dart';
 import 'package:lavendera/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:lavendera/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:lavendera/features/profile/domain/usecases/get_profile_usecase.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
+import 'package:lavendera/features/report/data/datasources/report_remote_data_source.dart';
+import 'package:lavendera/features/report/data/repositories/report_repository_impl.dart';
+import 'package:lavendera/features/report/domain/usecases/get_financial_report_usecase.dart';
+import 'package:lavendera/features/report/presentation/bloc/report_bloc.dart';
 import 'package:lavendera/features/service/data/datasources/service_remote_data_source.dart';
 import 'package:lavendera/features/service/data/repositories/service_repository_impl.dart';
 import 'package:lavendera/features/service/domain/usecases/create_service_usecase.dart';
@@ -120,18 +122,35 @@ import 'package:lavendera/features/user/presentation/bloc/user_bloc.dart';
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
+  // Secure Storage
   sl.registerLazySingleton<FlutterSecureStorage>(
     () => const FlutterSecureStorage(),
   );
+  // Dio
   sl.registerLazySingleton<Dio>(() {
-    final dio = Dio();
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        sendTimeout: const Duration(seconds: 15),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
     dio.interceptors.add(
       AuthInterceptor(secureStorage: sl<FlutterSecureStorage>()),
     );
     return dio;
   });
+  // Shared API Client
+  sl.registerLazySingleton<ApiClient>(() => ApiClient(dio: sl<Dio>()));
   // Auth
-  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSource());
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSource(apiClient: sl<ApiClient>()),
+  );
   sl.registerLazySingleton<AuthLocalDataSource>(
     () => AuthLocalDataSource(secureStorage: sl<FlutterSecureStorage>()),
   );
@@ -155,7 +174,7 @@ Future<void> initDependencies() async {
   );
   // Customer
   sl.registerLazySingleton<CustomerRemoteDataSource>(
-    () => CustomerRemoteDataSource(dio: sl<Dio>()),
+    () => CustomerRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<CustomerRepositoryImpl>(
     () => CustomerRepositoryImpl(
@@ -194,7 +213,7 @@ Future<void> initDependencies() async {
   );
   // Discount
   sl.registerLazySingleton<DiscountRemoteDataSource>(
-    () => DiscountRemoteDataSource(dio: sl<Dio>()),
+    () => DiscountRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<DiscountRepositoryImpl>(
     () => DiscountRepositoryImpl(
@@ -228,7 +247,7 @@ Future<void> initDependencies() async {
   );
   // Service Category
   sl.registerLazySingleton<ServiceCategoryRemoteDataSource>(
-    () => ServiceCategoryRemoteDataSource(dio: sl<Dio>()),
+    () => ServiceCategoryRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<ServiceCategoryRepositoryImpl>(
     () => ServiceCategoryRepositoryImpl(
@@ -264,7 +283,7 @@ Future<void> initDependencies() async {
   );
   // Service
   sl.registerLazySingleton<ServiceRemoteDataSource>(
-    () => ServiceRemoteDataSource(dio: sl<Dio>()),
+    () => ServiceRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<ServiceRepositoryImpl>(
     () =>
@@ -297,7 +316,7 @@ Future<void> initDependencies() async {
   );
   // Outlet
   sl.registerLazySingleton<OutletRemoteDataSource>(
-    () => OutletRemoteDataSource(dio: sl<Dio>()),
+    () => OutletRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<OutletRepositoryImpl>(
     () => OutletRepositoryImpl(remoteDataSource: sl<OutletRemoteDataSource>()),
@@ -327,7 +346,7 @@ Future<void> initDependencies() async {
   );
   // User
   sl.registerLazySingleton<UserRemoteDataSource>(
-    () => UserRemoteDataSource(dio: sl<Dio>()),
+    () => UserRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<UserRepositoryImpl>(
     () => UserRepositoryImpl(remoteDataSource: sl<UserRemoteDataSource>()),
@@ -350,7 +369,7 @@ Future<void> initDependencies() async {
   );
   // Outlet User
   sl.registerLazySingleton<OutletUserRemoteDataSource>(
-    () => OutletUserRemoteDataSource(dio: sl<Dio>()),
+    () => OutletUserRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<OutletUserRepositoryImpl>(
     () => OutletUserRepositoryImpl(
@@ -383,7 +402,7 @@ Future<void> initDependencies() async {
   );
   // Outlet Payment Method
   sl.registerLazySingleton<OutletPaymentMethodRemoteDataSource>(
-    () => OutletPaymentMethodRemoteDataSource(dio: sl<Dio>()),
+    () => OutletPaymentMethodRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<OutletPaymentMethodRepositoryImpl>(
     () => OutletPaymentMethodRepositoryImpl(
@@ -428,7 +447,7 @@ Future<void> initDependencies() async {
   );
   // Order
   sl.registerLazySingleton<OrderRemoteDataSource>(
-    () => OrderRemoteDataSource(dio: sl<Dio>()),
+    () => OrderRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<OrderRepository>(
     () => OrderRepositoryImpl(remoteDataSource: sl<OrderRemoteDataSource>()),
@@ -459,7 +478,7 @@ Future<void> initDependencies() async {
   );
   // Tenant
   sl.registerLazySingleton<TenantRemoteDataSource>(
-    () => TenantRemoteDataSource(dio: sl<Dio>()),
+    () => TenantRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<TenantRepositoryImpl>(
     () => TenantRepositoryImpl(remoteDataSource: sl<TenantRemoteDataSource>()),
@@ -481,7 +500,7 @@ Future<void> initDependencies() async {
 
   // Profile
   sl.registerLazySingleton<ProfileRemoteDataSource>(
-    () => ProfileRemoteDataSource(dio: sl<Dio>()),
+    () => ProfileRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<ProfileRepositoryImpl>(
     () =>
@@ -495,7 +514,7 @@ Future<void> initDependencies() async {
   );
   // Dashboard
   sl.registerLazySingleton<DashboardRemoteDataSource>(
-    () => DashboardRemoteDataSource(dio: sl<Dio>()),
+    () => DashboardRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<DashboardRepositoryImpl>(
     () => DashboardRepositoryImpl(
@@ -510,7 +529,7 @@ Future<void> initDependencies() async {
   );
   // Report
   sl.registerLazySingleton<ReportRemoteDataSource>(
-    () => ReportRemoteDataSource(dio: sl<Dio>()),
+    () => ReportRemoteDataSource(apiClient: sl<ApiClient>()),
   );
   sl.registerLazySingleton<ReportRepositoryImpl>(
     () => ReportRepositoryImpl(remoteDataSource: sl<ReportRemoteDataSource>()),

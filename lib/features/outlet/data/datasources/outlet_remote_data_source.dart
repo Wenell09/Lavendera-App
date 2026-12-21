@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/features/outlet/data/models/outlet_model.dart';
 
 class OutletRemoteDataSource {
-  final Dio dio;
-  OutletRemoteDataSource({required this.dio});
+  final ApiClient apiClient;
+  OutletRemoteDataSource({required this.apiClient});
 
   Future<OutletModel> createOutlet(Map<String, dynamic> body) async {
     try {
-      final response = await dio.post('$baseUrl/outlets', data: body);
+      final response = await apiClient.post('/outlets', data: body);
       debugPrint('Create Outlet Result: ${response.data}');
       return OutletModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -27,8 +27,8 @@ class OutletRemoteDataSource {
     int limit = 10,
   }) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/outlets',
+      final response = await apiClient.get(
+        '/outlets',
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
           'page': page,
@@ -53,7 +53,7 @@ class OutletRemoteDataSource {
 
   Future<OutletModel> getOutletById(String id) async {
     try {
-      final response = await dio.get('$baseUrl/outlets/$id');
+      final response = await apiClient.get('/outlets/$id');
       debugPrint('Get Outlet By Id Result: ${response.data}');
       return OutletModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -65,7 +65,7 @@ class OutletRemoteDataSource {
 
   Future<OutletModel> updateOutlet(String id, Map<String, dynamic> body) async {
     try {
-      final response = await dio.patch('$baseUrl/outlets/$id', data: body);
+      final response = await apiClient.patch('/outlets/$id', data: body);
       debugPrint('Update Outlet Result: ${response.data}');
       return OutletModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -77,7 +77,7 @@ class OutletRemoteDataSource {
 
   Future<void> deleteOutlet(String id) async {
     try {
-      final response = await dio.delete('$baseUrl/outlets/$id');
+      final response = await apiClient.delete('/outlets/$id');
       debugPrint('Delete Outlet Result: ${response.data}');
     } on DioException catch (e) {
       debugPrint('Status code: ${e.response?.statusCode}');

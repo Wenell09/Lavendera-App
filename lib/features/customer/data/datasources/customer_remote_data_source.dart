@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lavendera/config/base_url/base_url.dart';
 import 'package:lavendera/core/error/api_error_handler.dart';
 import 'package:lavendera/core/models/pagination_model.dart';
+import 'package:lavendera/core/network/api_client.dart';
 import 'package:lavendera/features/customer/data/models/customer_model.dart';
 
 class CustomerRemoteDataSource {
-  final Dio dio;
-  CustomerRemoteDataSource({required this.dio});
+  final ApiClient apiClient;
+  CustomerRemoteDataSource({required this.apiClient});
 
   Future<CustomerModel> createCustomer(Map<String, dynamic> body) async {
     try {
-      final response = await dio.post('$baseUrl/customers', data: body);
+      final response = await apiClient.post('/customers', data: body);
       debugPrint('Create Customer Result: ${response.data}');
       return CustomerModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -27,8 +27,8 @@ class CustomerRemoteDataSource {
     int limit = 10,
   }) async {
     try {
-      final response = await dio.get(
-        '$baseUrl/customers',
+      final response = await apiClient.get(
+        '/customers',
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
           'page': page,
@@ -56,7 +56,7 @@ class CustomerRemoteDataSource {
 
   Future<CustomerModel> getCustomerById(String id) async {
     try {
-      final response = await dio.get('$baseUrl/customers/$id');
+      final response = await apiClient.get('/customers/$id');
       debugPrint('Get Customer By Id Result: ${response.data}');
       return CustomerModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -71,7 +71,7 @@ class CustomerRemoteDataSource {
     Map<String, dynamic> body,
   ) async {
     try {
-      final response = await dio.patch('$baseUrl/customers/$id', data: body);
+      final response = await apiClient.patch('/customers/$id', data: body);
       debugPrint('Update Customer Result: ${response.data}');
       return CustomerModel.fromJson(response.data['data']);
     } on DioException catch (e) {
@@ -83,7 +83,7 @@ class CustomerRemoteDataSource {
 
   Future<void> deleteCustomer(String id) async {
     try {
-      final response = await dio.delete('$baseUrl/customers/$id');
+      final response = await apiClient.delete('/customers/$id');
       debugPrint('Delete Customer Result: ${response.data}');
     } on DioException catch (e) {
       debugPrint('Status code: ${e.response?.statusCode}');

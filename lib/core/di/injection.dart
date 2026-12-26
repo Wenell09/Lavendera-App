@@ -105,7 +105,9 @@ import 'package:lavendera/features/service_category/presentation/bloc/service_ca
 import 'package:lavendera/features/subscription/data/datasources/subscription_remote_data_source.dart';
 import 'package:lavendera/features/subscription/data/repositories/subscription_repository_impl.dart';
 import 'package:lavendera/features/subscription/domain/usecases/get_plans_use_case.dart';
-import 'package:lavendera/features/subscription/presentation/bloc/bloc/plans_bloc.dart';
+import 'package:lavendera/features/subscription/domain/usecases/get_subscription_use_case.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/plan/plans_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/subscription/subscription_bloc.dart';
 import 'package:lavendera/features/tenant/data/datasources/tenant_remote_data_source.dart';
 import 'package:lavendera/features/tenant/data/repositories/tenant_repository_impl.dart';
 import 'package:lavendera/features/tenant/domain/usecases/get_tenant_usecase.dart';
@@ -559,5 +561,14 @@ Future<void> initDependencies() async {
       subscriptionRepository: sl<SubscriptionRepositoryImpl>(),
     ),
   );
+  sl.registerLazySingleton<GetSubscriptionUseCase>(
+    () => GetSubscriptionUseCase(
+      subscriptionRepository: sl<SubscriptionRepositoryImpl>(),
+    ),
+  );
   sl.registerFactory(() => PlansBloc(getPlansUseCase: sl<GetPlansUseCase>()));
+  sl.registerFactory(
+    () =>
+        SubscriptionBloc(getSubscriptionUseCase: sl<GetSubscriptionUseCase>()),
+  );
 }

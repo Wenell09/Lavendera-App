@@ -22,7 +22,8 @@ import 'package:lavendera/features/service/presentation/bloc/action/service_acti
 import 'package:lavendera/features/service/presentation/bloc/service_bloc.dart';
 import 'package:lavendera/features/service_category/presentation/bloc/action/service_category_action_bloc.dart';
 import 'package:lavendera/features/service_category/presentation/bloc/service_category_bloc.dart';
-import 'package:lavendera/features/subscription/presentation/bloc/bloc/plans_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/plan/plans_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/subscription/subscription_bloc.dart';
 import 'package:lavendera/features/tenant/presentation/bloc/action/tenant_action_bloc.dart';
 import 'package:lavendera/features/tenant/presentation/bloc/detail/tenant_detail_bloc.dart';
 import 'package:lavendera/features/user/presentation/bloc/action/user_action_bloc.dart';
@@ -67,5 +68,6 @@ class Provider {
     BlocProvider<DashboardBloc>(create: (_) => sl<DashboardBloc>()),
     BlocProvider<ReportBloc>(create: (_) => sl<ReportBloc>()),
     BlocProvider<PlansBloc>(create: (_) => sl<PlansBloc>()),
+    BlocProvider<SubscriptionBloc>(create: (_) => sl<SubscriptionBloc>()),
   ];
 }

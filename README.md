@@ -2,13 +2,15 @@
 
 ## 1. System Overview & Tech Stack
 Lavendera is a Flutter multi-platform laundry management application.
-- **Flutter SDK**: `^3.13.1`
+- **Dart SDK**: `^3.13.1`
+- **UI Framework**: Flutter with `material_ui` (`^1.14.0`)
 - **Routing**: `go_router` (`^18.2.1`) via `MaterialApp.router` (`lib/core/router/app_router.dart`)
 - **State Management**: `flutter_bloc` (`^9.1.1`), `bloc` (`^9.2.1`)
 - **Dependency Injection**: `get_it` (`^9.3.0`)
-- **Network Client**: `dio` (`^5.11.1`) with custom `AuthInterceptor` (`lib/core/network/auth_interceptor.dart`)
+- **Network Client**: `dio` (`^5.11.1`) via `ApiClient` & `AuthInterceptor` (`lib/core/network/`)
 - **Backend Services**: `supabase_flutter` (`^2.18.3`)
 - **Local Persistence**: `flutter_secure_storage` (`^11.2.0`)
+- **Media**: `image_picker` (`^1.2.4`)
 - **Typography**: Poppins font family (`100`–`900` weights, including italic)
 
 ---
@@ -21,13 +23,14 @@ lib/
 ├── config/
 │   ├── base_url/        # API base endpoint configuration
 │   ├── colors/          # App color tokens (AppColors)
+│   ├── supabase/        # Supabase URL & publishable key configuration
 │   ├── theme/           # ThemeData definitions & ThemeBloc
 │   └── typography/      # TextStyles definition (AppTextStyles)
 ├── core/
 │   ├── di/              # Service locator setup (GetIt instance in injection.dart)
 │   ├── error/           # ApiException & ApiErrorHandler mapping
 │   ├── models/          # Shared models (PaginationModel)
-│   ├── network/         # Dio client setup & AuthInterceptor
+│   ├── network/         # ApiClient, Dio setup & AuthInterceptor
 │   ├── provider/        # Core state providers
 │   ├── router/          # GoRouter configuration (app_router.dart, route_names.dart)
 │   └── utils/           # Formatters (CurrencyFormatter, etc.)
@@ -66,7 +69,7 @@ lib/
 - Initialized synchronously/asynchronously inside `main()` before `runApp()`.
 
 ### Network & Error Handling
-- **Dio Client**: Configured via interceptors (`AuthInterceptor`) attaching bearer tokens from `flutter_secure_storage`.
+- **ApiClient & Dio**: Centralized `ApiClient` backed by Dio with `AuthInterceptor` attaching bearer tokens from `flutter_secure_storage`.
 - **Error Mapping**: `ApiErrorHandler` intercepts Dio exceptions (`DioException`), translating network/HTTP status codes into typed `ApiException` instances consumed by BLoC states.
 
 ### Feature Architecture Pattern
@@ -80,7 +83,7 @@ Each feature folder (`lib/features/[feature_name]/`) strictly contains:
 ## 4. Build, Run, & Test Commands
 
 ### Prerequisites
-- Flutter SDK `>=3.13.1`
+- Dart SDK `^3.13.1` with Flutter SDK installed
 - Connected device / emulator / browser
 
 ### Setup & Execution
@@ -96,8 +99,9 @@ flutter pub get
 flutter run
 ```
 
-### Testing Suite
-Unit tests and BLoC tests using `mocktail` and `bloc_test`:
+### Testing & Analysis Suite
+Static analysis and unit/BLoC tests using `flutter_lints`, `mocktail`, and `bloc_test`:
 ```bash
+flutter analyze
 flutter test
 ```

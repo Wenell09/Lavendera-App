@@ -7,6 +7,7 @@ import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:lavendera/features/auth/presentation/pages/widgets/button_widget.dart';
 import 'package:lavendera/features/auth/presentation/pages/widgets/text_field_widget.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/subscription/subscription_bloc.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -59,6 +60,7 @@ class _RegisterPageState extends State<RegisterPage> {
         listener: (context, state) {
           if (state is AuthLoaded) {
             context.read<ProfileDetailBloc>().add(GetProfileRequest());
+            context.read<SubscriptionBloc>().add(GetSubscriptionEvent());
             context.go(RouteNames.navigation);
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context)

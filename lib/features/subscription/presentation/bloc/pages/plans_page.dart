@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/subscription/domain/entities/plans.dart';
-import 'package:lavendera/features/subscription/presentation/bloc/bloc/plans_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/plan/plans_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PlansPage extends StatefulWidget {

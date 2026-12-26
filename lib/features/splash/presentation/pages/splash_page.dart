@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/subscription/subscription_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashPage extends StatelessWidget {
@@ -17,6 +18,7 @@ class SplashPage extends StatelessWidget {
         }
         if (state is AuthLoaded) {
           context.read<ProfileDetailBloc>().add(GetProfileRequest());
+          context.read<SubscriptionBloc>().add(GetSubscriptionEvent());
           context.pushReplacement(RouteNames.navigation);
         }
       },

@@ -7,40 +7,12 @@ import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
-import 'package:lavendera/features/subscription/domain/entities/plans.dart';
+import 'package:lavendera/features/subscription/domain/entities/subscription.dart';
+import 'package:lavendera/features/subscription/presentation/bloc/bloc/subscription/subscription_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetailPage extends StatelessWidget {
   const ProfileDetailPage({super.key});
-
-  // Dummy status langganan mengikuti struktur data Plans
-  static final _dummySubscription = _DummySubscriptionStatus(
-    plan: Plans(
-      code: 'PRO',
-      name: 'Pro Business',
-      description:
-          'Untuk UMKM laundry aktif dan berkembang dengan hingga 5 outlet.',
-      priceMonthly: 99000,
-      priceYearly: 990000,
-      limits: Limits(
-        maxOutles: 5,
-        maxUsers: 15,
-        maxServices: -1,
-        maxOrdersMonthly: -1,
-      ),
-      features: Features(
-        financialReport: true,
-        discounts: true,
-        publicOrder: true,
-        outletPaymentMethod: true,
-        auditLogs: false,
-        autoNotifications: true,
-      ),
-    ),
-    statusLabel: 'Aktif',
-    billingCycle: 'Bulanan',
-    validUntil: DateTime(2027, 1, 22),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +67,9 @@ class ProfileDetailPage extends StatelessWidget {
                           context.read<ProfileDetailBloc>().add(
                             GetProfileRequest(),
                           );
+                          context.read<SubscriptionBloc>().add(
+                            GetSubscriptionEvent(),
+                          );
                         },
                         icon: const Icon(Icons.refresh_rounded, size: 18),
                         label: const Text('Coba Lagi'),
@@ -110,9 +85,25 @@ class ProfileDetailPage extends StatelessWidget {
                   ? profile.name.trim()[0].toUpperCase()
                   : '?';
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                child: Column(
+              return RefreshIndicator(
+                onRefresh: () async {
+                  final profileBloc = context.read<ProfileDetailBloc>();
+                  final subscriptionBloc = context.read<SubscriptionBloc>();
+                  profileBloc.add(GetProfileRequest());
+                  subscriptionBloc.add(GetSubscriptionEvent());
+                  await Future.wait([
+                    profileBloc.stream.firstWhere(
+                      (s) => s is ProfileDetailLoaded || s is ProfileDetailError,
+                    ),
+                    subscriptionBloc.stream.firstWhere(
+                      (s) => s is SubscriptionLoaded || s is SubscriptionError,
+                    ),
+                  ]);
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Container(
@@ -160,12 +151,39 @@ class ProfileDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    _SubscriptionSummaryCard(
-                      subscription: _dummySubscription,
-                      formattedValidUntil: _formatDate(
-                        _dummySubscription.validUntil,
-                      ),
-                      onManagePlans: () => context.push(RouteNames.plans),
+                    BlocBuilder<SubscriptionBloc, SubscriptionState>(
+                      builder: (context, subState) {
+                        if (subState is SubscriptionInitial) {
+                          context.read<SubscriptionBloc>().add(
+                            GetSubscriptionEvent(),
+                          );
+                        }
+                        if (subState is SubscriptionLoading ||
+                            subState is SubscriptionInitial) {
+                          return _SubscriptionLoadingCard(
+                            onManagePlans: () => context.push(RouteNames.plans),
+                          );
+                        }
+                        if (subState is SubscriptionError) {
+                          return _SubscriptionErrorCard(
+                            message: subState.message,
+                            onRetry: () => context.read<SubscriptionBloc>().add(
+                              GetSubscriptionEvent(),
+                            ),
+                            onManagePlans: () => context.push(RouteNames.plans),
+                          );
+                        }
+                        if (subState is SubscriptionLoaded) {
+                          return _SubscriptionSummaryCard(
+                            subscription: subState.subscription,
+                            formattedValidUntil: _formatDate(
+                              subState.subscription.currentPeriodEnd,
+                            ),
+                            onManagePlans: () => context.push(RouteNames.plans),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
                     ),
                     const SizedBox(height: 16),
                     Container(
@@ -300,6 +318,7 @@ class ProfileDetailPage extends StatelessWidget {
                     ),
                   ],
                 ),
+                ),
               );
             }
             return const SizedBox.shrink();
@@ -328,22 +347,150 @@ class ProfileDetailPage extends StatelessWidget {
   }
 }
 
-class _DummySubscriptionStatus {
-  final Plans plan;
-  final String statusLabel;
-  final String billingCycle;
-  final DateTime validUntil;
+class _SubscriptionLoadingCard extends StatelessWidget {
+  final VoidCallback onManagePlans;
 
-  const _DummySubscriptionStatus({
-    required this.plan,
-    required this.statusLabel,
-    required this.billingCycle,
-    required this.validUntil,
+  const _SubscriptionLoadingCard({required this.onManagePlans});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? colorScheme.surfaceContainer : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: colorScheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Memuat status langganan...',
+            style: AppTextStyles.bodySmall.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: FilledButton(
+              onPressed: onManagePlans,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'Upgrade / Kelola Paket',
+                style: AppTextStyles.labelLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onPrimary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubscriptionErrorCard extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  final VoidCallback onManagePlans;
+
+  const _SubscriptionErrorCard({
+    required this.message,
+    required this.onRetry,
+    required this.onManagePlans,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? colorScheme.surfaceContainer : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorScheme.error.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                size: 20,
+                color: colorScheme.error,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: const Text('Coba Lagi'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: FilledButton(
+              onPressed: onManagePlans,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'Upgrade / Kelola Paket',
+                style: AppTextStyles.labelLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onPrimary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _SubscriptionSummaryCard extends StatelessWidget {
-  final _DummySubscriptionStatus subscription;
+  final Subscription subscription;
   final String formattedValidUntil;
   final VoidCallback onManagePlans;
 
@@ -353,23 +500,59 @@ class _SubscriptionSummaryCard extends StatelessWidget {
     required this.onManagePlans,
   });
 
+  String _formatStatusLabel(String status) {
+    switch (status.toLowerCase()) {
+      case 'active':
+        return 'Aktif';
+      case 'trial':
+      case 'trialing':
+        return 'Trial';
+      case 'expired':
+        return 'Kedaluwarsa';
+      case 'canceled':
+      case 'cancelled':
+        return 'Dibatalkan';
+      default:
+        return status.isEmpty ? 'Aktif' : status;
+    }
+  }
+
+  Color _statusColor(String status, bool isDark) {
+    switch (status.toLowerCase()) {
+      case 'active':
+      case 'trial':
+      case 'trialing':
+        return isDark ? Colors.green.shade300 : Colors.green.shade700;
+      case 'expired':
+      case 'canceled':
+      case 'cancelled':
+        return isDark ? Colors.red.shade300 : Colors.red.shade700;
+      default:
+        return isDark ? Colors.amber.shade300 : Colors.amber.shade800;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
-    final plan = subscription.plan;
+    final plan = subscription.plans;
     final limits = plan.limits;
+    final usage = subscription.usage;
 
-    final price = subscription.billingCycle == 'Tahunan'
-        ? plan.priceYearly
-        : plan.priceMonthly;
+    final isYearly =
+        subscription.billingCycle.toLowerCase() == 'yearly' ||
+        subscription.billingCycle.toLowerCase() == 'tahunan';
+    final price = isYearly ? plan.priceYearly : plan.priceMonthly;
 
     final outletSummary = limits.maxOutles == -1
-        ? 'Outlet tanpa batas'
-        : '${limits.maxOutles} Outlet';
+        ? '${usage.outlets} Outlet (Tanpa batas)'
+        : '${usage.outlets}/${limits.maxOutles} Outlet';
     final userSummary = limits.maxUsers == -1
-        ? 'Pengguna tanpa batas'
-        : '${limits.maxUsers} Pengguna';
+        ? '${usage.users} Pengguna (Tanpa batas)'
+        : '${usage.users}/${limits.maxUsers} Pengguna';
+
+    final statusColor = _statusColor(subscription.status, isDark);
 
     return Container(
       width: double.infinity,
@@ -410,15 +593,13 @@ class _SubscriptionSummaryCard extends StatelessWidget {
                   vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.14),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  subscription.statusLabel,
+                  _formatStatusLabel(subscription.status),
                   style: AppTextStyles.labelSmall.copyWith(
-                    color: isDark
-                        ? Colors.green.shade300
-                        : Colors.green.shade700,
+                    color: statusColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -427,7 +608,7 @@ class _SubscriptionSummaryCard extends StatelessWidget {
               Text(
                 price == 0
                     ? 'Gratis'
-                    : '${CurrencyFormatter.format(price)}/${subscription.billingCycle == 'Tahunan' ? 'thn' : 'bln'}',
+                    : '${CurrencyFormatter.format(price)}/${isYearly ? 'thn' : 'bln'}',
                 style: AppTextStyles.labelLarge.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.bold,

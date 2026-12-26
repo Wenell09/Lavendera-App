@@ -1,13 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
-import 'package:lavendera/features/customer/presentation/pages/customer_page.dart';
-import 'package:lavendera/features/discount/presentation/pages/discount_page.dart';
-import 'package:lavendera/features/outlet/presentation/pages/outlet_page.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/profile/domain/entities/profile.dart';
-import 'package:lavendera/features/service/presentation/pages/service_page.dart';
-import 'package:lavendera/features/service_category/presentation/pages/service_category_page.dart';
-import 'package:lavendera/features/tenant/presentation/pages/tenant_detail_page.dart';
-import 'package:lavendera/features/user/presentation/pages/user_page.dart';
 
 class DashboardQuickMenuWidget extends StatelessWidget {
   final Profile? profile;
@@ -77,52 +72,28 @@ class DashboardQuickMenuWidget extends StatelessWidget {
                     title: 'Kategori Layanan',
                     icon: Icons.category_rounded,
                     color: primaryColor,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const ServiceCategoryPage(),
-                        ),
-                      );
-                    },
+                    onTap: () => context.push(RouteNames.serviceCategories),
                   ),
                   _buildMenuItem(
                     context: context,
                     title: 'Layanan',
                     icon: Icons.local_laundry_service_rounded,
                     color: const Color(0xFF6366F1),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const ServicePage(),
-                        ),
-                      );
-                    },
+                    onTap: () => context.push(RouteNames.services),
                   ),
                   _buildMenuItem(
                     context: context,
                     title: 'Pelanggan',
                     icon: Icons.people_alt_rounded,
                     color: const Color(0xFF3B82F6),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const CustomerPage(),
-                        ),
-                      );
-                    },
+                    onTap: () => context.push(RouteNames.customers),
                   ),
                   _buildMenuItem(
                     context: context,
                     title: 'Diskon',
                     icon: Icons.percent_rounded,
                     color: const Color(0xFF10B981),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const DiscountPage(),
-                        ),
-                      );
-                    },
+                    onTap: () => context.push(RouteNames.discounts),
                   ),
                   if (isAdmin) ...[
                     _buildMenuItem(
@@ -130,26 +101,14 @@ class DashboardQuickMenuWidget extends StatelessWidget {
                       title: 'Outlet',
                       icon: Icons.store_rounded,
                       color: const Color(0xFF0D9488),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const OutletPage(),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(RouteNames.outlets),
                     ),
                     _buildMenuItem(
                       context: context,
                       title: 'Staff',
                       icon: Icons.badge_rounded,
                       color: const Color(0xFFEC4899),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const UserPage(),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(RouteNames.users),
                     ),
                     if (profile?.tenantId != null &&
                         profile!.tenantId.isNotEmpty)
@@ -158,14 +117,10 @@ class DashboardQuickMenuWidget extends StatelessWidget {
                         title: 'Tenant',
                         icon: Icons.domain_rounded,
                         color: const Color(0xFF8B5CF6),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  TenantDetailPage(tenantId: profile!.tenantId),
-                            ),
-                          );
-                        },
+                        onTap: () => context.push(
+                          RouteNames.tenantDetail,
+                          extra: profile!.tenantId,
+                        ),
                       ),
                   ],
                 ],

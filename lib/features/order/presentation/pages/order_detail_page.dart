@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
@@ -286,7 +287,7 @@ class _OrderDetailView extends StatelessWidget {
               size: 20,
               color: colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           actions: [
             IconButton(

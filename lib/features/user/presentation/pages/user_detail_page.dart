@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/dialog_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/user/presentation/bloc/action/user_action_bloc.dart';
 import 'package:lavendera/features/user/presentation/bloc/detail/user_detail_bloc.dart';
 import 'package:lavendera/features/user/presentation/bloc/user_bloc.dart';
-import 'package:lavendera/features/user/presentation/pages/edit_user_page.dart';
 
 class UserDetailPage extends StatelessWidget {
   final String userId;
@@ -28,7 +29,7 @@ class UserDetailPage extends StatelessWidget {
               size: 20,
               color: colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           actions: [
             BlocBuilder<UserDetailBloc, UserDetailState>(
@@ -51,11 +52,9 @@ class UserDetailPage extends StatelessWidget {
                       color: colorScheme.onSurface,
                       size: 20,
                     ),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => EditUserPage(user: user),
-                      ),
+                    onPressed: () => context.push(
+                      RouteNames.editUser,
+                      extra: user,
                     ),
                   ),
                 );
@@ -89,7 +88,7 @@ class UserDetailPage extends StatelessWidget {
           listener: (context, state) {
             if (state is UserActionSuccess) {
               context.read<UserBloc>().add(GetUsersRequest());
-              Navigator.pop(context);
+              context.pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.message),

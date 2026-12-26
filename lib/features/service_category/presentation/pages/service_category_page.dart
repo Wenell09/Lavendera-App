@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 
 import '../../domain/entities/service_category.dart';
 import '../bloc/service_category_bloc.dart';
-import 'add_service_category_page.dart';
-import 'service_category_detail_page.dart';
 
 class ServiceCategoryPage extends StatefulWidget {
   const ServiceCategoryPage({super.key});
@@ -67,7 +67,7 @@ class _ServiceCategoryPageState extends State<ServiceCategoryPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -271,14 +271,7 @@ class _ServiceCategoryPageState extends State<ServiceCategoryPage> {
           if (state is ProfileDetailLoaded) {
             if (state.profile.role == "ADMIN") {
               return FloatingActionButton.extended(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddServiceCategoryPage(),
-                    ),
-                  );
-                },
+                onPressed: () => context.push(RouteNames.addServiceCategory),
                 backgroundColor: colorScheme.primary,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
@@ -349,15 +342,10 @@ class _ServiceCategoryPageState extends State<ServiceCategoryPage> {
             size: 14,
             color: colorScheme.onSurfaceVariant,
           ),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    ServiceCategoryDetailPage(category: category),
-              ),
-            );
-          },
+          onTap: () => context.push(
+            RouteNames.serviceCategoryDetail,
+            extra: category,
+          ),
         ),
       ),
     );

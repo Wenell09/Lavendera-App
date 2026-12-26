@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/card_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/tenant/presentation/bloc/action/tenant_action_bloc.dart';
 import 'package:lavendera/features/tenant/presentation/bloc/detail/tenant_detail_bloc.dart';
-import 'package:lavendera/features/tenant/presentation/pages/edit_tenant_page.dart';
 
 class TenantDetailPage extends StatelessWidget {
   final String tenantId;
@@ -31,7 +32,7 @@ class TenantDetailPage extends StatelessWidget {
               size: 20,
               color: colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           title: Text(
             'Informasi Bisnis',
@@ -210,12 +211,9 @@ class TenantDetailPage extends StatelessWidget {
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () async {
-                            final updated = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    EditTenantPage(tenant: tenant),
-                              ),
+                            final updated = await context.push<bool>(
+                              RouteNames.editTenant,
+                              extra: tenant,
                             );
                             if (updated == true && context.mounted) {
                               context.read<TenantDetailBloc>().add(

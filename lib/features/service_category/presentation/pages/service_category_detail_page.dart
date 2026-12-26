@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 import 'package:lavendera/features/service_category/presentation/bloc/action/service_category_action_bloc.dart';
@@ -98,7 +99,7 @@ class _ServiceCategoryDetailPageState extends State<ServiceCategoryDetailPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           BlocBuilder<ProfileDetailBloc, ProfileDetailState>(
@@ -126,7 +127,7 @@ class _ServiceCategoryDetailPageState extends State<ServiceCategoryDetailPage> {
             context.read<ServiceCategoryBloc>().add(
               GetServiceCategoriesRequest(),
             );
-            Navigator.pop(context);
+            context.pop();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/card_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/empty_widget.dart';
 import 'package:lavendera/features/user/domain/entities/user.dart';
 import 'package:lavendera/features/user/presentation/bloc/user_bloc.dart';
-import 'package:lavendera/features/user/presentation/pages/add_user_page.dart';
-import 'package:lavendera/features/user/presentation/pages/user_detail_page.dart';
 
 class UserPage extends StatefulWidget {
   const UserPage({super.key});
@@ -95,7 +95,7 @@ class _UserPageState extends State<UserPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -271,15 +271,10 @@ class _UserPageState extends State<UserPage> {
                     final user = users[index];
                     return CardWidget(
                       padding: EdgeInsets.zero,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                UserDetailPage(userId: user.id),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(
+                        RouteNames.userDetail,
+                        extra: user.id,
+                      ),
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16),
                         leading: Container(
@@ -371,12 +366,7 @@ class _UserPageState extends State<UserPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddUserPage()),
-          );
-        },
+        onPressed: () => context.push(RouteNames.addUser),
         backgroundColor: colorScheme.primary,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

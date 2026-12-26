@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
@@ -149,7 +150,7 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           BlocBuilder<ProfileDetailBloc, ProfileDetailState>(
@@ -175,7 +176,7 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
         listener: (context, state) {
           if (state is ServiceActionSuccess) {
             context.read<ServiceBloc>().add(GetServicesRequest());
-            Navigator.pop(context);
+            context.pop();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),

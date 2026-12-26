@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/theme/theme_bloc.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:lavendera/features/auth/presentation/pages/login_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 import 'package:lavendera/features/subscription/domain/entities/plans.dart';
-import 'package:lavendera/features/subscription/presentation/bloc/pages/plans_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetailPage extends StatelessWidget {
@@ -58,10 +58,7 @@ class ProfileDetailPage extends StatelessWidget {
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Unauthenticated) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) => const LoginPage()),
-              (route) => false,
-            );
+            context.go(RouteNames.login);
           }
         },
         child: BlocBuilder<ProfileDetailBloc, ProfileDetailState>(
@@ -168,13 +165,7 @@ class ProfileDetailPage extends StatelessWidget {
                       formattedValidUntil: _formatDate(
                         _dummySubscription.validUntil,
                       ),
-                      onManagePlans: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const PlansPage(),
-                          ),
-                        );
-                      },
+                      onManagePlans: () => context.push(RouteNames.plans),
                     ),
                     const SizedBox(height: 16),
                     Container(

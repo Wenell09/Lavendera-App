@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/customer/domain/entities/customer.dart';
 import 'package:lavendera/features/customer/presentation/bloc/action/customer_action_bloc.dart';
@@ -56,13 +57,13 @@ class _EditCustomerPageState extends State<EditCustomerPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocListener<CustomerActionBloc, CustomerActionState>(
         listener: (context, state) {
           if (state is CustomerActionSuccess) {
-            Navigator.pop(context, true);
+            context.pop(true);
           } else if (state is CustomerActionError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

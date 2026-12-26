@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 
 import '../../domain/entities/order_entity.dart';
 import '../bloc/order_bloc.dart';
 import '../widgets/order_card_widget.dart';
-import 'create_order_page.dart';
-import 'order_detail_page.dart';
 
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
@@ -498,14 +498,8 @@ class _OrderPageState extends State<OrderPage> {
                               ),
                               const SizedBox(height: 18),
                               ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const CreateOrderPage(),
-                                    ),
-                                  );
-                                },
+                                onPressed: () =>
+                                    context.push(RouteNames.createOrder),
                                 icon: Icon(
                                   Icons.add_rounded,
                                   size: 18,
@@ -563,14 +557,10 @@ class _OrderPageState extends State<OrderPage> {
                     final order = orders[index];
                     return OrderCardWidget(
                       order: order,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => OrderDetailPage(orderId: order.id),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(
+                        RouteNames.orderDetail,
+                        extra: order.id,
+                      ),
                     );
                   },
                 );

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:lavendera/features/auth/presentation/pages/widgets/button_widget.dart';
 import 'package:lavendera/features/auth/presentation/pages/widgets/text_field_widget.dart';
-import 'package:lavendera/features/navigation/presentation/pages/navigation_page.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -49,17 +50,14 @@ class _RegisterPageState extends State<RegisterPage> {
       appBar: AppBar(
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthLoaded) {
             context.read<ProfileDetailBloc>().add(GetProfileRequest());
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) => const NavigationPage()),
-              (route) => false,
-            );
+            context.go(RouteNames.navigation);
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -214,7 +212,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
+                            onTap: () => context.pop(),
                             child: Text(
                               'Login',
                               style: AppTextStyles.titleMedium.copyWith(

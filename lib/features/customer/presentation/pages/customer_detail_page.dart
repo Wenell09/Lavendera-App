@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/presentation/bloc/action/customer_action_bloc.dart';
 import 'package:lavendera/features/customer/presentation/bloc/customer_bloc.dart';
 import 'package:lavendera/features/customer/presentation/bloc/detail/customer_detail_bloc.dart';
-import 'package:lavendera/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/dialog_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +30,7 @@ class CustomerDetailPage extends StatelessWidget {
               size: 20,
               color: colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           actions: [
             BlocBuilder<CustomerDetailBloc, CustomerDetailState>(
@@ -54,12 +55,9 @@ class CustomerDetailPage extends StatelessWidget {
                       color: colorScheme.onSurface,
                       size: 20,
                     ),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            EditCustomerPage(customer: customer),
-                      ),
+                    onPressed: () => context.push(
+                      RouteNames.editCustomer,
+                      extra: customer,
                     ),
                   ),
                 );
@@ -94,7 +92,7 @@ class CustomerDetailPage extends StatelessWidget {
           listener: (context, state) {
             if (state is CustomerActionSuccess) {
               context.read<CustomerBloc>().add(GetCustomersRequest());
-              Navigator.pop(context);
+              context.pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.message),

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/outlet/domain/entities/outlet.dart';
 import 'package:lavendera/features/outlet/presentation/bloc/outlet_bloc.dart';
-import 'package:lavendera/features/outlet/presentation/pages/add_outlet_page.dart';
-import 'package:lavendera/features/outlet/presentation/pages/outlet_detail_page.dart';
 
 class OutletPage extends StatefulWidget {
   const OutletPage({super.key});
@@ -93,7 +93,7 @@ class _OutletPageState extends State<OutletPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -328,12 +328,7 @@ class _OutletPageState extends State<OutletPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddOutletPage()),
-          );
-        },
+        onPressed: () => context.push(RouteNames.addOutlet),
         backgroundColor: colorScheme.primary,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -375,11 +370,9 @@ class _OutletPageState extends State<OutletPage> {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () async {
-            final updated = await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => OutletDetailPage(outlet: outlet),
-              ),
+            final updated = await context.push<bool>(
+              RouteNames.outletDetail,
+              extra: outlet,
             );
             if (updated == true && context.mounted) {
               context.read<OutletBloc>().add(GetOutletsRequest());

@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/card_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/info_tile_widget.dart';
 import 'package:lavendera/features/outlet/domain/entities/outlet.dart';
 import 'package:lavendera/features/outlet/presentation/bloc/action/outlet_action_bloc.dart';
 import 'package:lavendera/features/outlet/presentation/bloc/outlet_bloc.dart';
-import 'package:lavendera/features/outlet/presentation/pages/edit_outlet_page.dart';
-import 'package:lavendera/features/outlet_payment_method/presentation/pages/outlet_payment_method_page.dart';
-import 'package:lavendera/features/outlet_user/presentation/pages/outlet_user_page.dart';
 
 class OutletDetailPage extends StatelessWidget {
   final Outlet outlet;
@@ -97,7 +96,7 @@ class _OutletDetailViewState extends State<_OutletDetailView> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -114,11 +113,9 @@ class _OutletDetailViewState extends State<_OutletDetailView> {
                 color: colorScheme.onSurface,
                 size: 20,
               ),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => EditOutletPage(outlet: _outlet),
-                ),
+              onPressed: () => context.push(
+                RouteNames.editOutlet,
+                extra: _outlet,
               ),
             ),
           ),
@@ -143,7 +140,7 @@ class _OutletDetailViewState extends State<_OutletDetailView> {
         listener: (context, state) {
           if (state is OutletActionSuccess) {
             context.read<OutletBloc>().add(GetOutletsRequest());
-            Navigator.pop(context, true);
+            context.pop(true);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
@@ -291,11 +288,9 @@ class _OutletDetailViewState extends State<_OutletDetailView> {
               const SizedBox(height: 24),
               CardWidget(
                 padding: const EdgeInsets.all(20),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => OutletUserPage(outlet: _outlet),
-                  ),
+                onTap: () => context.push(
+                  RouteNames.outletUsers,
+                  extra: _outlet,
                 ),
                 child: Row(
                   children: [
@@ -343,12 +338,9 @@ class _OutletDetailViewState extends State<_OutletDetailView> {
               const SizedBox(height: 16),
               CardWidget(
                 padding: const EdgeInsets.all(20),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        OutletPaymentMethodPage(outlet: _outlet),
-                  ),
+                onTap: () => context.push(
+                  RouteNames.outletPaymentMethods,
+                  extra: _outlet,
                 ),
                 child: Row(
                   children: [

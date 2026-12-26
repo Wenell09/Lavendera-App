@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/outlet/domain/entities/outlet.dart';
 import 'package:lavendera/features/outlet_payment_method/domain/entities/outlet_payment_method.dart';
 import 'package:lavendera/features/outlet_payment_method/presentation/bloc/outlet_payment_method_bloc.dart';
-import 'package:lavendera/features/outlet_payment_method/presentation/pages/add_outlet_payment_method_page.dart';
-import 'package:lavendera/features/outlet_payment_method/presentation/pages/edit_outlet_payment_method_page.dart';
 
 class OutletPaymentMethodPage extends StatefulWidget {
   final Outlet outlet;
@@ -102,7 +102,7 @@ class _OutletPaymentMethodPageState extends State<OutletPaymentMethodPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -345,15 +345,10 @@ class _OutletPaymentMethodPageState extends State<OutletPaymentMethodPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) =>
-                  AddOutletPaymentMethodPage(outlet: widget.outlet),
-            ),
-          );
-        },
+        onPressed: () => context.push(
+          RouteNames.addOutletPaymentMethod,
+          extra: widget.outlet,
+        ),
         backgroundColor: colorScheme.primary,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -455,17 +450,10 @@ class _OutletPaymentMethodPageState extends State<OutletPaymentMethodPage> {
             size: 14,
             color: colorScheme.onSurfaceVariant,
           ),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EditOutletPaymentMethodPage(
-                  outlet: widget.outlet,
-                  paymentMethod: pm,
-                ),
-              ),
-            );
-          },
+          onTap: () => context.push(
+            RouteNames.editOutletPaymentMethod,
+            extra: (outlet: widget.outlet, paymentMethod: pm),
+          ),
         ),
       ),
     );

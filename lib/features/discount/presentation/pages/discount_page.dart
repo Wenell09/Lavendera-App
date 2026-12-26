@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/discount/domain/entities/discount.dart';
 import 'package:lavendera/features/discount/presentation/bloc/discount_bloc.dart';
-import 'package:lavendera/features/discount/presentation/pages/add_discount_page.dart';
-import 'package:lavendera/features/discount/presentation/pages/discount_detail_page.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 
 class DiscountPage extends StatefulWidget {
@@ -96,7 +96,7 @@ class _DiscountPageState extends State<DiscountPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -338,14 +338,7 @@ class _DiscountPageState extends State<DiscountPage> {
           if (state is ProfileDetailLoaded) {
             if (state.profile.role == "ADMIN") {
               return FloatingActionButton.extended(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddDiscountPage(),
-                    ),
-                  );
-                },
+                onPressed: () => context.push(RouteNames.addDiscount),
                 backgroundColor: colorScheme.primary,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
@@ -452,14 +445,10 @@ class _DiscountPageState extends State<DiscountPage> {
             size: 14,
             color: colorScheme.onSurfaceVariant,
           ),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DiscountDetailPage(discount: discount),
-              ),
-            );
-          },
+          onTap: () => context.push(
+            RouteNames.discountDetail,
+            extra: discount,
+          ),
         ),
       ),
     );

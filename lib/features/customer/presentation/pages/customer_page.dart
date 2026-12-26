@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/features/customer/domain/entities/customer.dart';
 import 'package:lavendera/features/customer/presentation/bloc/customer_bloc.dart';
-import 'package:lavendera/features/customer/presentation/pages/add_customer_page.dart';
-import 'package:lavendera/features/customer/presentation/pages/customer_detail_page.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/card_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/empty_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,7 +95,7 @@ class _CustomerPageState extends State<CustomerPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -274,15 +274,10 @@ class _CustomerPageState extends State<CustomerPage> {
                     final customer = customers[index];
                     return CardWidget(
                       padding: EdgeInsets.zero,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                CustomerDetailPage(customerId: customer.id),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(
+                        RouteNames.customerDetail,
+                        extra: customer.id,
+                      ),
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16),
                         leading: Container(
@@ -344,12 +339,7 @@ class _CustomerPageState extends State<CustomerPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddCustomerPage()),
-          );
-        },
+        onPressed: () => context.push(RouteNames.addCustomer),
         backgroundColor: colorScheme.primary,
         elevation: 4,
         foregroundColor: colorScheme.primary.withValues(alpha: 0.4),

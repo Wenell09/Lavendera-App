@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/outlet/domain/entities/outlet.dart';
 import 'package:lavendera/features/outlet/presentation/bloc/action/outlet_action_bloc.dart';
@@ -69,13 +70,13 @@ class _EditOutletPageState extends State<EditOutletPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocListener<OutletActionBloc, OutletActionState>(
         listener: (context, state) {
           if (state is OutletActionSuccess) {
-            Navigator.pop(context, true);
+            context.pop(true);
           } else if (state is OutletActionError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

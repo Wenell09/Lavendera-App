@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/text_field_widget.dart';
@@ -47,7 +48,7 @@ class _EditTenantPageState extends State<EditTenantPage> {
               size: 20,
               color: colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           title: Text(
             'Edit Bisnis',
@@ -67,7 +68,7 @@ class _EditTenantPageState extends State<EditTenantPage> {
                   dismissDirection: DismissDirection.horizontal,
                 ),
               );
-              Navigator.pop(context, true);
+              context.pop(true);
             } else if (state is TenantActionError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(

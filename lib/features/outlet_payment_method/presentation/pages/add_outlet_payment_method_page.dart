@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/core/di/injection.dart';
@@ -85,7 +86,7 @@ class _AddOutletPaymentMethodPageState
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
       ),
       body:
@@ -111,7 +112,7 @@ class _AddOutletPaymentMethodPageState
                 context.read<OutletPaymentMethodBloc>().add(
                   GetOutletPaymentMethodsRequest(outletId: widget.outlet.id),
                 );
-                Navigator.pop(context, true);
+                context.pop(true);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(state.message),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/button_widget.dart';
 import 'package:lavendera/features/customer/presentation/pages/widgets/text_field_widget.dart';
@@ -58,13 +59,13 @@ class _EditUserPageState extends State<EditUserPage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
       ),
       body: BlocListener<UserActionBloc, UserActionState>(
         listener: (context, state) {
           if (state is UserActionSuccess) {
-            Navigator.pop(context);
+            context.pop();
           } else if (state is UserActionError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

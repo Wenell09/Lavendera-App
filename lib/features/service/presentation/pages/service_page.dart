@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lavendera/config/typography/app_text_styles.dart';
+import 'package:lavendera/core/router/route_names.dart';
 import 'package:lavendera/core/utils/currency_formatter.dart';
 import 'package:lavendera/features/profile/presentation/bloc/profile_detail_bloc.dart';
 
 import '../../domain/entities/service_item.dart';
 import '../bloc/service_bloc.dart';
-import 'add_service_page.dart';
-import 'service_detail_page.dart';
 
 class ServicePage extends StatefulWidget {
   const ServicePage({super.key});
@@ -97,7 +97,7 @@ class _ServicePageState extends State<ServicePage> {
             size: 20,
             color: colorScheme.onSurface,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         actions: [
           Container(
@@ -341,14 +341,7 @@ class _ServicePageState extends State<ServicePage> {
           if (state is ProfileDetailLoaded) {
             if (state.profile.role == "ADMIN") {
               return FloatingActionButton.extended(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddServicePage(),
-                    ),
-                  );
-                },
+                onPressed: () => context.push(RouteNames.addService),
                 backgroundColor: colorScheme.primary,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
@@ -501,14 +494,10 @@ class _ServicePageState extends State<ServicePage> {
             size: 14,
             color: colorScheme.onSurfaceVariant,
           ),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ServiceDetailPage(service: service),
-              ),
-            );
-          },
+          onTap: () => context.push(
+            RouteNames.serviceDetail,
+            extra: service,
+          ),
         ),
       ),
     );

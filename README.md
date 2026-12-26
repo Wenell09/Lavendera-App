@@ -2,7 +2,8 @@
 
 ## 1. System Overview & Tech Stack
 Lavendera is a Flutter multi-platform laundry management application.
-- **Flutter SDK**: `^3.13.1` (Dart `^3.1.0`)
+- **Flutter SDK**: `^3.13.1`
+- **Routing**: `go_router` (`^18.2.1`) via `MaterialApp.router` (`lib/core/router/app_router.dart`)
 - **State Management**: `flutter_bloc` (`^9.1.1`), `bloc` (`^9.2.1`)
 - **Dependency Injection**: `get_it` (`^9.3.0`)
 - **Network Client**: `dio` (`^5.11.1`) with custom `AuthInterceptor` (`lib/core/network/auth_interceptor.dart`)
@@ -28,22 +29,37 @@ lib/
 │   ├── models/          # Shared models (PaginationModel)
 │   ├── network/         # Dio client setup & AuthInterceptor
 │   ├── provider/        # Core state providers
+│   ├── router/          # GoRouter configuration (app_router.dart, route_names.dart)
 │   └── utils/           # Formatters (CurrencyFormatter, etc.)
 ├── features/
+│   ├── auth/            # Login & registration flows
 │   ├── customer/        # Customer CRUD & detail management
 │   ├── discount/        # Discount codes & promotional rules
-│   ├── navigation/      # Shell navigation & routing root
+│   ├── home/            # Dashboard overview & quick menu
+│   ├── navigation/      # Bottom navigation shell (IndexedStack)
+│   ├── order/           # Order creation, listing, & detail tracking
+│   ├── outlet/          # Outlet CRUD & detail management
 │   ├── outlet_payment_method/ # Payment gateways/methods per outlet
+│   ├── outlet_user/     # Staff assignment per outlet
 │   ├── profile/         # User profile state & repository
 │   ├── report/          # Financial summaries & analytics
 │   ├── service/         # Laundry service catalog (kiloan/satuan)
-│   └── splash/          # Initialization & auth token validation gate
-└── main.dart            # Application entrypoint (runApp, BlocObserver, DI init)
+│   ├── service_category/# Laundry service categories
+│   ├── splash/          # Initialization & auth token validation gate
+│   ├── subscription/    # Subscription plans & billing UI
+│   ├── tenant/          # Tenant business profile & edit
+│   └── user/            # Staff/user management
+└── main.dart            # Application entrypoint (runApp, MaterialApp.router, DI init)
 ```
 
 ---
 
 ## 3. Core Modules & Data Flow
+
+### Routing (`lib/core/router/`)
+- **`RouteNames`** (`route_names.dart`): Centralized route path constants for all pages.
+- **`appRouter`** (`app_router.dart`): `GoRouter` instance wired to `MaterialApp.router` in `main.dart` with `initialLocation: RouteNames.splash`.
+- **Navigation**: Pages navigate using `context.push`, `context.go`, `context.pushReplacement`, and `context.pop`, passing entities/IDs via `state.extra` (and Dart 3 records for multi-argument routes such as `EditOutletPaymentMethodPage`).
 
 ### Dependency Injection (`lib/core/di/injection.dart`)
 - Singleton instances and factory blocs registered via `GetIt.I`.

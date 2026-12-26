@@ -89,26 +89,32 @@ class CustomerDetailPage extends StatelessWidget {
           ],
         ),
         body: BlocListener<CustomerActionBloc, CustomerActionState>(
+          listenWhen: (previous, current) =>
+              ModalRoute.of(context)?.isCurrent ?? true,
           listener: (context, state) {
             if (state is CustomerActionSuccess) {
               context.read<CustomerBloc>().add(GetCustomersRequest());
               context.pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  behavior: SnackBarBehavior.floating,
-                  dismissDirection: DismissDirection.horizontal,
-                ),
-              );
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(state.message),
+                    behavior: SnackBarBehavior.floating,
+                    dismissDirection: DismissDirection.horizontal,
+                  ),
+                );
             } else if (state is CustomerActionError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: colorScheme.error,
-                  behavior: SnackBarBehavior.floating,
-                  dismissDirection: DismissDirection.horizontal,
-                ),
-              );
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(state.message),
+                    backgroundColor: colorScheme.error,
+                    behavior: SnackBarBehavior.floating,
+                    dismissDirection: DismissDirection.horizontal,
+                  ),
+                );
             }
           },
           child: BlocBuilder<CustomerDetailBloc, CustomerDetailState>(

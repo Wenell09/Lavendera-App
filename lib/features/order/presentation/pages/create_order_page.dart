@@ -636,19 +636,23 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     return MultiBlocListener(
       listeners: [
         BlocListener<OrderActionBloc, OrderActionState>(
+          listenWhen: (previous, current) =>
+              ModalRoute.of(context)?.isCurrent ?? true,
           listener: (context, state) {
             if (state is OrderActionSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    state.message,
-                    style: const TextStyle(fontFamily: 'Poppins'),
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      state.message,
+                      style: const TextStyle(fontFamily: 'Poppins'),
+                    ),
+                    backgroundColor: const Color(0xFF10B981),
+                    behavior: SnackBarBehavior.floating,
+                    dismissDirection: DismissDirection.horizontal,
                   ),
-                  backgroundColor: const Color(0xFF10B981),
-                  behavior: SnackBarBehavior.floating,
-                  dismissDirection: DismissDirection.horizontal,
-                ),
-              );
+                );
               context.read<OrderBloc>().add(GetOrdersRequest());
             }
           },

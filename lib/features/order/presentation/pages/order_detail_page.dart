@@ -239,19 +239,23 @@ class _OrderDetailView extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return BlocListener<OrderActionBloc, OrderActionState>(
+      listenWhen: (previous, current) =>
+          ModalRoute.of(context)?.isCurrent ?? true,
       listener: (context, actionState) {
         if (actionState is OrderActionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                actionState.message,
-                style: const TextStyle(fontFamily: 'Poppins'),
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  actionState.message,
+                  style: const TextStyle(fontFamily: 'Poppins'),
+                ),
+                backgroundColor: const Color(0xFF10B981),
+                behavior: SnackBarBehavior.floating,
+                dismissDirection: DismissDirection.horizontal,
               ),
-              backgroundColor: const Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
-              dismissDirection: DismissDirection.horizontal,
-            ),
-          );
+            );
           // Reload detail
           context.read<OrderDetailBloc>().add(
             GetOrderDetailRequest(id: orderId),
@@ -259,17 +263,19 @@ class _OrderDetailView extends StatelessWidget {
           // reload list
           context.read<OrderBloc>().add(GetOrdersRequest());
         } else if (actionState is OrderActionError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                actionState.message,
-                style: const TextStyle(fontFamily: 'Poppins'),
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  actionState.message,
+                  style: const TextStyle(fontFamily: 'Poppins'),
+                ),
+                backgroundColor: colorScheme.error,
+                behavior: SnackBarBehavior.floating,
+                dismissDirection: DismissDirection.horizontal,
               ),
-              backgroundColor: colorScheme.error,
-              behavior: SnackBarBehavior.floating,
-              dismissDirection: DismissDirection.horizontal,
-            ),
-          );
+            );
         }
       },
       child: Scaffold(

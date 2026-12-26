@@ -32,12 +32,14 @@ class _PlansPageState extends State<PlansPage> {
     final price = _isYearly ? plan.priceYearly : plan.priceMonthly;
     final priceLabel = price == 0 ? 'Gratis' : CurrencyFormatter.format(price);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Paket ${plan.name} ($period - $priceLabel) dipilih'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Paket ${plan.name} ($period - $priceLabel) dipilih'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override

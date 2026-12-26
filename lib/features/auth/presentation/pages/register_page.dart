@@ -54,18 +54,22 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
       body: BlocConsumer<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            ModalRoute.of(context)?.isCurrent ?? true,
         listener: (context, state) {
           if (state is AuthLoaded) {
             context.read<ProfileDetailBloc>().add(GetProfileRequest());
             context.go(RouteNames.navigation);
           } else if (state is AuthError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Registration failed. Please try again.'),
-                backgroundColor: colorScheme.error,
-                dismissDirection: DismissDirection.horizontal,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(
+                SnackBar(
+                  content: const Text('Registration failed. Please try again.'),
+                  backgroundColor: colorScheme.error,
+                  dismissDirection: DismissDirection.horizontal,
+                ),
+              );
           }
         },
         builder: (context, state) {

@@ -42,20 +42,24 @@ class _LoginPageState extends State<LoginPage> {
 
     return Scaffold(
       body: BlocConsumer<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            ModalRoute.of(context)?.isCurrent ?? true,
         listener: (context, state) {
           if (state is AuthLoaded) {
             context.read<ProfileDetailBloc>().add(GetProfileRequest());
             context.go(RouteNames.navigation);
           } else if (state is AuthError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
-                  'Login failed. Please check your credentials.',
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(
+                SnackBar(
+                  content: const Text(
+                    'Login failed. Please check your credentials.',
+                  ),
+                  backgroundColor: colorScheme.error,
+                  dismissDirection: DismissDirection.horizontal,
                 ),
-                backgroundColor: colorScheme.error,
-                dismissDirection: DismissDirection.horizontal,
-              ),
-            );
+              );
           }
         },
         builder: (context, state) {

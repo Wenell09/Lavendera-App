@@ -61,18 +61,22 @@ class _EditCustomerPageState extends State<EditCustomerPage> {
         ),
       ),
       body: BlocListener<CustomerActionBloc, CustomerActionState>(
+        listenWhen: (previous, current) =>
+            ModalRoute.of(context)?.isCurrent ?? true,
         listener: (context, state) {
           if (state is CustomerActionSuccess) {
             context.pop(true);
           } else if (state is CustomerActionError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: colorScheme.error,
-                behavior: SnackBarBehavior.floating,
-                dismissDirection: DismissDirection.horizontal,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: colorScheme.error,
+                  behavior: SnackBarBehavior.floating,
+                  dismissDirection: DismissDirection.horizontal,
+                ),
+              );
           }
         },
         child: SingleChildScrollView(

@@ -63,18 +63,22 @@ class _EditUserPageState extends State<EditUserPage> {
         ),
       ),
       body: BlocListener<UserActionBloc, UserActionState>(
+        listenWhen: (previous, current) =>
+            ModalRoute.of(context)?.isCurrent ?? true,
         listener: (context, state) {
           if (state is UserActionSuccess) {
             context.pop();
           } else if (state is UserActionError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: colorScheme.error,
-                behavior: SnackBarBehavior.floating,
-                dismissDirection: DismissDirection.horizontal,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: colorScheme.error,
+                  behavior: SnackBarBehavior.floating,
+                  dismissDirection: DismissDirection.horizontal,
+                ),
+              );
           }
         },
         child: SingleChildScrollView(
